@@ -1,0 +1,38 @@
+name: Build Scheduled Tap APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ScheduledTap-Android-Source.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip ScheduledTap-Android-Source.zip -d source
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          gradle -p source/ScheduledTap assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScheduledTap-APK
+          path: source/ScheduledTap/app/build/outputs/apk/debug/*.apk
